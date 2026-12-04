@@ -7,9 +7,12 @@ if [ "$#" -eq 1 ]; then
         -h|--help) exec "${CVEDELTA_BINARY:-./dist/cvedelta}" compare "$1" ;;
     esac
 fi
-mkdir -p dist/ci
+mkdir -p dist/ci || exit 2
 status=0
-"${CVEDELTA_BINARY:-./dist/cvedelta}" compare "$@" > dist/ci/report.json || status=$?
+# Failure to open the report is an output error, not a comparison decision.
+{
+    "${CVEDELTA_BINARY:-./dist/cvedelta}" compare "$@" || status=$?
+} > dist/ci/report.json || exit 2
 case "$status" in
     0) echo 'Comparable; no selected changes.' >&2 ;;
     1) echo 'Comparable; selected observed changes require review.' >&2 ;;

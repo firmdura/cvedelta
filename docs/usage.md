@@ -13,7 +13,7 @@ files or comparing reports. The CI wrapper also prints help to stdout without
 replacing `dist/ci/report.json`.
 
 Run `cvedelta --version` to print the release version, for example
-`cvedelta v1.0.9`. It needs no input files, writes one line to stdout and exits
+`cvedelta v1.0.10`. It needs no input files, writes one line to stdout and exits
 0. Use this top-level option on its own; additional arguments are invalid.
 As with comparison output, a failed stdout write returns exit 2.
 
@@ -142,8 +142,9 @@ The first applicable condition in this table determines the exit status:
 `clean` means only that no changes matched the selected categories. It says
 nothing about the number or severity of existing findings, or whether they
 are correct. `--fail-on none` prevents exit 1, but errors still return 2 and
-incomparable inputs still return 3. The [CI wrapper](../examples/ci.sh) shows
-how to preserve these distinct statuses and their output.
+incomparable inputs still return 3. The [CI wrapper](../examples/ci.sh) preserves
+these statuses. If it cannot create `dist/ci/` or open `dist/ci/report.json`
+for writing, it returns 2 without running a comparison.
 
 ## Read or save the report
 

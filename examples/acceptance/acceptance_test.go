@@ -108,10 +108,10 @@ func TestDelivery(t *testing.T) {
 		{"quickstart", q + "baseline.json", q + "baseline.meta.json", q + "candidate.json", q + "candidate.meta.json", "", "", 1},
 		{"quickstart-database", q + "baseline.json", q + "baseline.meta.json", q + "candidate.json", q + "candidate-database.meta.json", "none", "", 3},
 	}
-	invoke := func(program string, args ...string) ([]byte, []byte, int) {
+	invokeFrom := func(dir, program string, args ...string) ([]byte, []byte, int) {
 		t.Helper()
 		cmd := exec.Command(program, args...)
-		cmd.Dir = root
+		cmd.Dir = dir
 		cmd.Env = append(os.Environ(), "CVEDELTA_BINARY="+binary)
 		var stdout, stderr bytes.Buffer
 		cmd.Stdout, cmd.Stderr = &stdout, &stderr
@@ -125,6 +125,10 @@ func TestDelivery(t *testing.T) {
 			}
 		}
 		return stdout.Bytes(), stderr.Bytes(), status
+	}
+	invoke := func(program string, args ...string) ([]byte, []byte, int) {
+		t.Helper()
+		return invokeFrom(root, program, args...)
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -222,6 +226,27 @@ func TestDelivery(t *testing.T) {
 			t.Fatalf("CI branch %s: %d: %s", c.name, status, stderr)
 		}
 	}
+	t.Run("CI output errors", func(t *testing.T) {
+		for _, blocked := range []string{"dist", "dist/ci/report.json"} {
+			dir := t.TempDir()
+			path := filepath.Join(dir, blocked)
+			var err error
+			if blocked == "dist" {
+				err = os.WriteFile(path, nil, 0644)
+			} else {
+				err = os.MkdirAll(path, 0755)
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			out, stderr, status := invokeFrom(dir, "sh", filepath.Join(root, "examples/ci.sh"),
+				"--baseline", filepath.Join(root, q+"baseline.json"), "--baseline-meta", filepath.Join(root, q+"baseline.meta.json"),
+				"--candidate", filepath.Join(root, q+"candidate.json"), "--candidate-meta", filepath.Join(root, q+"candidate.meta.json"), "--format", "json")
+			if status != 2 || len(out) != 0 || len(stderr) == 0 || bytes.Contains(stderr, []byte("Comparable;")) {
+				t.Errorf("blocked %s: exit=%d stdout=%q stderr=%q", blocked, status, out, stderr)
+			}
+		}
+	})
 	// Help is not a comparison decision and must not replace the last report.
 	saved := read("dist/ci/report.json")
 	if !json.Valid(saved) {
