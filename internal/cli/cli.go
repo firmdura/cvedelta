@@ -17,7 +17,7 @@ import (
 	"github.com/firmdura/cvedelta/pkg/cvedelta"
 )
 
-const version = "v1.0.10"
+const version = "v1.0.11"
 
 const usage = `Compare two Yocto cve-check version 1 reports offline.
 
@@ -30,7 +30,7 @@ Usage:
 Each report needs its own metadata file. Use the earlier report as the baseline.
 
 Options:
-  --format FORMAT         markdown (default) or json
+  --format FORMAT         markdown (CLI default) or json (CI wrapper default)
   --fail-on CATEGORIES    Comma-separated subset of new, no_longer_reported,
                           status_changed and context_changed (no spaces).
                           Defaults to all four; use none to disable exit 1.

@@ -13,7 +13,7 @@ files or comparing reports. The CI wrapper also prints help to stdout without
 replacing `dist/ci/report.json`.
 
 Run `cvedelta --version` to print the release version, for example
-`cvedelta v1.0.10`. It needs no input files, writes one line to stdout and exits
+`cvedelta v1.0.11`. It needs no input files, writes one line to stdout and exits
 0. Use this top-level option on its own; additional arguments are invalid.
 As with comparison output, a failed stdout write returns exit 2.
 
@@ -40,9 +40,11 @@ coverage-policy files are not command inputs: their hashes are declarations in
 the metadata. CVEDelta verifies the report checksums itself, but cannot verify
 those declarations without the original build evidence.
 
-Markdown is the default output format. `--format json` selects JSON report
-schema 1. `compare` is the only command; unknown flags, extra positional
-arguments and unsupported formats produce exit 2.
+`cvedelta compare` defaults to Markdown. `--format json` selects JSON report
+schema 1. The [CI wrapper](../examples/ci.sh) defaults to JSON for its
+`dist/ci/report.json` artifact. An explicit `--format markdown` overrides the
+wrapper's default but does not rename the file. `compare` is the only command;
+unknown flags, extra positional arguments and unsupported formats produce exit 2.
 
 ## Choose which changes affect the exit status
 

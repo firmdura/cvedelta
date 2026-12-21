@@ -11,7 +11,7 @@ mkdir -p dist/ci || exit 2
 status=0
 # Failure to open the report is an output error, not a comparison decision.
 {
-    "${CVEDELTA_BINARY:-./dist/cvedelta}" compare "$@" || status=$?
+    "${CVEDELTA_BINARY:-./dist/cvedelta}" compare --format json "$@" || status=$?
 } > dist/ci/report.json || exit 2
 case "$status" in
     0) echo 'Comparable; no selected changes.' >&2 ;;

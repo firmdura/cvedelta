@@ -214,16 +214,31 @@ func TestDelivery(t *testing.T) {
 			}
 		})
 	}
-	// Exercise the exact CI wrapper's four branches without losing the status.
-	for _, index := range []int{6, 0, 1, 2} {
-		c := cases[index]
-		args := []string{"examples/ci.sh", "--baseline", c.b, "--baseline-meta", c.bm, "--candidate", c.c, "--candidate-meta", c.cm, "--format", "json"}
+	// The wrapper defaults to JSON but still forwards explicit format choices.
+	for _, ci := range []struct {
+		index  int
+		format string
+	}{{6, ""}, {0, "markdown"}, {0, ""}, {1, "json"}, {2, ""}} {
+		c := cases[ci.index]
+		args := []string{"examples/ci.sh", "--baseline", c.b, "--baseline-meta", c.bm, "--candidate", c.c, "--candidate-meta", c.cm}
+		if ci.format != "" {
+			args = append(args, "--format", ci.format)
+		}
 		if c.fail != "" {
 			args = append(args, "--fail-on", c.fail)
 		}
-		_, stderr, status := invoke("sh", args...)
-		if status != c.status || len(stderr) == 0 {
+		out, stderr, status := invoke("sh", args...)
+		if status != c.status || len(out) != 0 || len(stderr) == 0 {
 			t.Fatalf("CI branch %s: %d: %s", c.name, status, stderr)
+		}
+		if c.golden != "" {
+			ext := ".json"
+			if ci.format == "markdown" {
+				ext = ".md"
+			}
+			if !bytes.Equal(read("dist/ci/report.json"), read("testdata/render/"+c.golden+ext)) {
+				t.Fatalf("CI branch %s with format %q: saved report differs from %s%s", c.name, ci.format, c.golden, ext)
+			}
 		}
 	}
 	t.Run("CI output errors", func(t *testing.T) {

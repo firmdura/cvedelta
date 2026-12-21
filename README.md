@@ -24,7 +24,7 @@ which CVEDelta preserves without independently verifying them.
 ## Build and try the example
 
 Linux amd64 is the supported release target. You can download its binary from
-the [v1.0.10 release](https://github.com/firmdura/cvedelta/releases/tag/v1.0.10),
+the [v1.0.11 release](https://github.com/firmdura/cvedelta/releases/tag/v1.0.11),
 or build from a source checkout with Go **1.27.4**, the exact toolchain pinned
 in `go.mod`. The running tool needs no credentials or network access and uses
 only Go's standard library.
@@ -113,9 +113,10 @@ selected changes. `--fail-on none` disables exit 1, but cannot turn an error or
 incomparable inputs into exit 0. Diagnostics go to stderr. A failed stdout
 write returns 2 and can leave partial output.
 
-The [CI shell example](examples/ci.sh) saves JSON to `dist/ci/report.json` and
-passes each exit status back to its caller. From the repository root, after
-the build above, run:
+The [CI shell example](examples/ci.sh) saves the report to `dist/ci/report.json`
+and defaults to JSON, so no `--format` flag is needed. It passes the comparison
+exit status back to its caller. From the repository root, after the build above,
+run:
 
 ```sh
 compare_exit=0
@@ -123,8 +124,7 @@ sh examples/ci.sh \
   --baseline examples/quickstart/baseline.json \
   --baseline-meta examples/quickstart/baseline.meta.json \
   --candidate examples/quickstart/candidate.json \
-  --candidate-meta examples/quickstart/candidate.meta.json \
-  --format json || compare_exit=$?
+  --candidate-meta examples/quickstart/candidate.meta.json || compare_exit=$?
 test "$compare_exit" -eq 1
 ```
 
@@ -154,7 +154,7 @@ interpretation, or the [input guide](docs/limits.md) for accepted fields,
 validation rules and limits. The [technical contract](docs/contracts.md) and
 [report schema](schemas/report-v1.schema.json) define the exact data formats.
 
-CVEDelta v1.0.10 does not accept SPDX, CycloneDX, `sbom-cve-check` or other
+CVEDelta v1.0.11 does not accept SPDX, CycloneDX, `sbom-cve-check` or other
 scanners. It does not download CVE databases, score risk, decide whether a
 vulnerability applies to a product, author VEX documents or remediate findings.
 
@@ -187,7 +187,7 @@ real CLI's four exit statuses, agreement with the library in both formats,
 deterministic output, examples and unchanged input bytes. The build guide also
 documents `make verify` and `make acceptance` for a prepared development host.
 
-Packaging creates `dist/package/cvedelta-v1.0.10-linux-amd64.tar.gz`, `.zip`
+Packaging creates `dist/package/cvedelta-v1.0.11-linux-amd64.tar.gz`, `.zip`
 and `SHA256SUMS`. It checks archive contents and extracted bytes, then tests
 each packaged binary's version and four comparison exit statuses. Archives
 contain the binary, schemas, example inputs and guides. Full source verification
